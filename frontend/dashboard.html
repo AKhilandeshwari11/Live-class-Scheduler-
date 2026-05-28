@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <title>Dashboard - Live Class Scheduler</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <a href="/frontend/index.html" class="brand">
+    <span>🎓</span> Live Class Scheduler
+  </a>
+  <div class="nav-right">
+    <button class="dark-toggle" id="darkBtn" onclick="toggleDark()">🌙</button>
+    <div class="profile-wrap">
+      <img id="profileImg" src="https://ui-avatars.com/api/?name=T&background=667eea&color=fff" class="profile-img" alt="Profile">
+      <div class="profile-dropdown">
+        <div class="profile-name" id="profileName">Teacher</div>
+        <div class="profile-email" id="profileEmail"></div>
+        <hr>
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Stats -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-icon">📅</div>
+    <div class="stat-info">
+      <div class="stat-num" id="totalClasses">0</div>
+      <div class="stat-label">Total Classes</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🔥</div>
+    <div class="stat-info">
+      <div class="stat-num" id="todayClasses">0</div>
+      <div class="stat-label">Today's Classes</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-info">
+      <div class="stat-num" id="upcomingClasses">0</div>
+      <div class="stat-label">Upcoming</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-info">
+      <div class="stat-num" id="completedClasses">0</div>
+      <div class="stat-label">Completed</div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs-bar">
+  <button class="tab-btn active" id="tab-btn-schedule" onclick="switchTab('schedule', this)">📅 Schedule</button>
+  <button class="tab-btn" id="tab-btn-upcoming" onclick="switchTab('upcoming', this)">⏳ Upcoming</button>
+  <button class="tab-btn" id="tab-btn-history" onclick="switchTab('history', this)">📜 History</button>
+  <button class="tab-btn" id="tab-btn-calendar" onclick="switchTab('calendar', this)">🗓️ Calendar</button>
+</div>
+
+<!-- Schedule Tab -->
+<div class="dashboard-container" id="view-schedule">
+  <div class="form-card">
+    <h2>📅 Schedule a Class</h2>
+    <form id="classForm">
+      <div class="form-group">
+        <label>Class Title</label>
+        <input type="text" id="title" placeholder="e.g. Math - Chapter 5" required>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="description" placeholder="What will be covered?"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Start Time</label>
+          <input type="datetime-local" id="startTime" required>
+        </div>
+        <div class="form-group">
+          <label>End Time</label>
+          <input type="datetime-local" id="endTime" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Teacher Name</label>
+        <input type="text" id="teacherName" placeholder="Your name">
+      </div>
+      <div class="form-group">
+        <label>Student Batch</label>
+        <input type="text" id="batch" placeholder="e.g. Batch A, 2024">
+      </div>
+      <div class="form-group">
+        <label>Student Emails</label>
+        <input type="text" id="students" placeholder="student1@gmail.com, student2@gmail.com">
+      </div>
+      <button type="submit" class="submit-btn" id="submitBtn">🚀 Create Class & Generate Meet Link</button>
+    </form>
+  </div>
+
+  <div class="classes-panel">
+    <div class="panel-header">
+      <h2>📋 All Classes</h2>
+      <input type="text" class="search-box" id="searchAll" placeholder="🔍 Search..." oninput="filterClasses('all')">
+    </div>
+    <div id="classes"></div>
+  </div>
+</div>
+
+<!-- Upcoming Tab -->
+<div class="dashboard-container hidden" id="view-upcoming">
+  <div class="classes-panel" style="grid-column: 1/-1;">
+    <div class="panel-header">
+      <h2>⏳ Upcoming Classes</h2>
+      <input type="text" class="search-box" id="searchUpcoming" placeholder="🔍 Search..." oninput="filterClasses('upcoming')">
+    </div>
+    <div id="upcomingList"></div>
+  </div>
+</div>
+
+<!-- History Tab -->
+<div class="dashboard-container hidden" id="view-history">
+  <div class="classes-panel" style="grid-column: 1/-1;">
+    <div class="panel-header">
+      <h2>📜 Class History</h2>
+      <input type="text" class="search-box" id="searchHistory" placeholder="🔍 Search..." oninput="filterClasses('history')">
+    </div>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- Calendar Tab -->
+<div class="dashboard-container hidden" id="view-calendar">
+  <div style="grid-column: 1/-1;">
+    <div class="calendar-wrap">
+      <div class="cal-header">
+        <button onclick="changeMonth(-1)">‹</button>
+        <span id="calTitle"></span>
+        <button onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Meet Modal -->
+<div class="modal-overlay" id="meetModal">
+  <div class="modal">
+    <h3>🎉 Class Created!</h3>
+    <p>Your Google Meet link is ready:</p>
+    <div class="meet-link-box">
+      <span id="modalMeetLink"></span>
+      <button class="copy-btn" onclick="copyMeetLink()">📋 Copy</button>
+    </div>
+    <a id="modalMeetOpen" href="#" target="_blank" class="meet-btn" style="display:inline-block;margin-top:12px">📹 Open Meet</a>
+    <button class="close-modal" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
